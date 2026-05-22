@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyAgroCalc: Kedah-Kelantan Cattle Growth & Derivatives Analyzer</title>
+    <!-- Tailwind CSS for modern layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- KaTeX for beautiful math equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <!-- FontAwesome for iconic accents -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Banner -->
+    <header class="bg-gradient-to-r from-emerald-800 to-teal-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-4">
+                <div class="p-3 bg-white/10 rounded-xl backdrop-blur-md">
+                    <i class="fa-solid fa-cow text-3xl text-emerald-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight">MyAgroCalc</h1>
+                    <p class="text-emerald-200 text-sm font-medium">Kedah-Kelantan (KK) Cattle Growth & Derivatives Analyzer</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs font-semibold bg-emerald-950/40 p-2 rounded-lg border border-emerald-700/30">
+                <span class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">Agrotech Specialization</span>
+                <span class="px-2.5 py-1 rounded bg-teal-500/20 text-teal-300">MARDI Logistic Parameters</span>
+                <span class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300">Calculus-Enabled</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Controls & Dynamic Mathematical Display (5 Cols) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Context Box -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <h2 class="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-seedling text-emerald-600"></i>
+                    The Kedah-Kelantan Beef Model
+                </h2>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    Kedah-Kelantan (KK) cattle are highly resilient native Malaysian beef cattle. Due to local grazing conditions, their growth follows an S-shaped **Logistic Growth Curve**. Using derivatives ($W'(t)$), we can isolate the exact inflection points to identify when growth speeds up, peaks, or stalls to optimize nutritional feed timing.
+                </p>
+            </div>
+
+            <!-- Parameter Adjustment Panel -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col gap-5">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-slate-900 text-md flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-teal-600"></i>
+                        Simulate Nutrition & Genetics
+                    </h3>
+                    <button id="resetBtn" class="text-xs text-rose-600 font-semibold hover:text-rose-700 transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-right"></i> Reset Default
+                    </button>
+                </div>
+
+                <!-- Sliders -->
+                <div class="space-y-4">
+                    <!-- W_max slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1 text-xs">
+                            <span class="font-semibold text-slate-700">Asymptotic Mature Weight ($W_{max}$)</span>
+                            <span class="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded" id="wMaxVal">350 kg</span>
+                        </div>
+                        <input type="range" id="wMax" min="200" max="550" step="5" value="350" class="w-full accent-emerald-600 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 mt-0.5">Simulates breeding quality & long-term feeding ceiling.</p>
+                    </div>
+
+                    <!-- k slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1 text-xs">
+                            <span class="font-semibold text-slate-700">Growth Velocity Coefficient ($k$)</span>
+                            <span class="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded" id="kVal">0.12 /mo</span>
+                        </div>
+                        <input type="range" id="k" min="0.05" max="0.30" step="0.01" value="0.12" class="w-full accent-emerald-600 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 mt-0.5">Protein intake multiplier. High-protein feed (e.g. PKCs) shifts $k$ higher.</p>
+                    </div>
+
+                    <!-- w0 slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1 text-xs">
+                            <span class="font-semibold text-slate-700">Birth Weight ($W_0$)</span>
+                            <span class="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded" id="w0Val">15 kg</span>
+                        </div>
+                        <input type="range" id="w0" min="10" max="30" step="1" value="15" class="w-full accent-emerald-600 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 mt-0.5">Dam health & structural development during birth.</p>
+                    </div>
+                </div>
+
+                <!-- Feed Scenarios Quick Options -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    <span class="text-xs font-bold text-slate-500 block mb-2">QUICK EXPERIMENTAL SCENARIOS:</span>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button onclick="applyScenario(280, 0.08, 14)" class="p-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-left transition font-medium text-slate-700">
+                            🌾 <span class="font-semibold text-slate-900 block">Open Grazing</span> Poor pasture, standard breed
+                        </button>
+                        <button onclick="applyScenario(420, 0.17, 18)" class="p-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-left transition font-medium text-slate-700">
+                            🧪 <span class="font-semibold text-slate-900 block">PKC Feedlots</span> High-protein concentrates
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mathematical Core Formulations Card -->
+            <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute right-0 top-0 opacity-10 transform translate-x-4 -translate-y-4">
+                    <i class="fa-solid fa-calculator text-9xl"></i>
+                </div>
+                <h3 class="font-bold text-sm tracking-widest text-emerald-400 uppercase mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-square-root-variable"></i> Dynamic Calculus Reference
+                </h3>
+                
+                <div class="space-y-5">
+                    <div>
+                        <p class="text-xs text-slate-400 mb-1">1. Logistic Growth Function Weight $W(t)$:</p>
+                        <div id="formulaWeight" class="bg-slate-800/80 p-3 rounded-lg overflow-x-auto text-sm border border-slate-800 text-center"></div>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 mb-1">2. First Derivative Growth Rate $W'(t) = \frac{dW}{dt}$:</p>
+                        <div id="formulaDerivative" class="bg-slate-800/80 p-3 rounded-lg overflow-x-auto text-sm border border-slate-800 text-center"></div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
+                        <span>$t$: Month of age</span>
+                        <span>$e$: Euler's constant $\approx 2.718$</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Visualizer & Live Interpreter (7 Cols) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Graphic Chart Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-emerald-600"></i>
+                            Logistic Weight Curve & Daily Gain Curve
+                        </h2>
+                        <p class="text-xs text-slate-500">Click on any plot marker (month) to trigger deep husbandry analysis below.</p>
+                    </div>
+                    <!-- Legend Custom -->
+                    <div class="flex gap-3 text-xs">
+                        <span class="flex items-center gap-1 font-medium text-emerald-700">
+                            <span class="w-3 h-3 bg-emerald-600 rounded-full inline-block"></span> Weight (kg)
+                        </span>
+                        <span class="flex items-center gap-1 font-medium text-teal-600">
+                            <span class="w-3 h-1.5 border-t-2 border-dashed border-teal-500 inline-block"></span> Growth Rate ($W'$)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Canvas Wrapper -->
+                <div class="relative w-full aspect-video min-h-[300px] md:min-h-[380px] bg-slate-50 rounded-xl p-2 border border-slate-100">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Click To Analyze System (Layman Husbandry Translator) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-800 to-emerald-800 text-white px-6 py-4 flex justify-between items-center">
+                    <h3 class="font-bold text-md flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-emerald-300 animate-pulse"></i>
+                        Live Husbandry Derivative Interpreter
+                    </h3>
+                    <div class="bg-white/10 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-white/10">
+                        Selected: <span id="selectedMonthBadge">Month 12</span>
+                    </div>
+                </div>
+                
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- Box 1: Calculated Metrics -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 block mb-1">CALCULATED METRICS</span>
+                            <div class="space-y-2 mt-2">
+                                <div class="flex justify-between items-center py-1 border-b border-slate-200/50">
+                                    <span class="text-xs text-slate-600">Weight $W(t)$</span>
+                                    <span id="calcWeight" class="font-bold text-slate-800 text-sm">--</span>
+                                </div>
+                                <div class="flex justify-between items-center py-1 border-b border-slate-200/50">
+                                    <span class="text-xs text-slate-600">Derivative $W'(t)$</span>
+                                    <span id="calcGrowthRate" class="font-bold text-emerald-700 text-sm">--</span>
+                                </div>
+                                <div class="flex justify-between items-center py-1">
+                                    <span class="text-xs text-slate-600">Est. Daily Gain</span>
+                                    <span id="calcDailyGain" class="font-bold text-teal-700 text-sm">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-[11px] text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-info text-slate-400"></i>
+                            Calculated exactly for month <span id="calcMonthText">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Box 2: Biological Phase & Feeding Strategy -->
+                    <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100/50 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-800/80 block mb-1">BIOLOGY & FEEDING</span>
+                            <h4 id="bioPhaseTitle" class="text-sm font-bold text-emerald-950 mt-2">Transition Phase</h4>
+                            <p id="bioDescription" class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Loading dynamic evaluation data...
+                            </p>
+                        </div>
+                        <div class="mt-4 bg-emerald-100/40 p-2 rounded text-[11px] text-emerald-900 font-semibold" id="feedingTip">
+                            Tip: Recommended feeding style.
+                        </div>
+                    </div>
+
+                    <!-- Box 3: Market & Economic Action -->
+                    <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-100/50 flex flex-col justify-between font-medium">
+                        <div>
+                            <span class="text-xs font-bold text-amber-800/80 block mb-1">ECONOMIC HUSBANDRY DECISION</span>
+                            <h4 id="econDecisionTitle" class="text-sm font-bold text-amber-950 mt-2">Investment Action</h4>
+                            <p id="econDescription" class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Assessing market efficiency of feed conversion ratio...
+                            </p>
+                        </div>
+                        <div class="mt-4 text-xs font-bold text-amber-900 bg-amber-100/50 p-2 rounded border border-amber-200/30 text-center" id="actionBadge">
+                            Recommendation Status
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Detailed Explanation and Inflection Theory -->
+    <section class="max-w-7xl w-full mx-auto px-4 pb-12 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-flask-vial text-emerald-600"></i>
+                Derivatives & Inflection Point Theory in Animal Science
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                <div class="bg-slate-50 p-4 rounded-xl">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-1.5 mb-1 text-sm">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        1. Accelerating Phase ($W''(t) > 0$)
+                    </h4>
+                    <p class="text-slate-600 text-xs leading-relaxed">
+                        At early stages (months 0 to 6), growth rates are ramping up as the calf shifts from lactation to forage. Tissues like bones and vital organs develop rapidly. Nutrient density is critical here.
+                    </p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-1.5 mb-1 text-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        2. The Inflection Point ($W''(t) = 0$)
+                    </h4>
+                    <p class="text-slate-600 text-xs leading-relaxed">
+                        The mathematical point of maximum growth velocity occurs exactly when **$W(t) = W_{max}/2$**. This marks the transition where growth stops accelerating and begins to decelerate. It's the point of peak feed efficiency.
+                    </p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-1.5 mb-1 text-sm">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        3. Decelerating Phase ($W''(t) < 0$)
+                    </h4>
+                    <p class="text-slate-600 text-xs leading-relaxed">
+                        Growth continues but slows as mature weight is reached. Energy goes to fat deposits rather than muscle building. Selling the animal or breeding them shortly after this transition ensures maximum economic return.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-500 text-xs py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col md:flex-row justify-between items-center gap-4">
+            <p>&copy; 2026 MyAgroCalc Hub. Designed for Agrotechnology & Animal Husbandry Technology Programs in Malaysia.</p>
+            <div class="flex space-x-4">
+                <span class="text-slate-400">MARDI-Standard Parameters v2.1</span>
+                <span>|</span>
+                <span class="text-slate-400">Department of Veterinary Services Compatible</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        // Global variables
+        let chartInstance = null;
+        let selectedMonth = 12; // default start selected month
+
+        // DOM elements
+        const wMaxInput = document.getElementById('wMax');
+        const kInput = document.getElementById('k');
+        const w0Input = document.getElementById('w0');
+
+        const wMaxVal = document.getElementById('wMaxVal');
+        const kVal = document.getElementById('kVal');
+        const w0Val = document.getElementById('w0Val');
+
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Initial default parameters (MARDI average parameters for Kedah-Kelantan bulls)
+        const DEFAULTS = {
+            wMax: 350,
+            k: 0.12,
+            w0: 15
+        };
+
+        // Initialize application
+        window.onload = function() {
+            updateParameters();
+            setupEventListeners();
+        };
+
+        // Setup DOM event listeners
+        function setupEventListeners() {
+            wMaxInput.addEventListener('input', () => {
+                wMaxVal.innerText = wMaxInput.value + ' kg';
+                calculateAndRender();
+            });
+
+            kInput.addEventListener('input', () => {
+                kVal.innerText = kInput.value + ' /mo';
+                calculateAndRender();
+            });
+
+            w0Input.addEventListener('input', () => {
+                w0Val.innerText = w0Input.value + ' kg';
+                calculateAndRender();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                applyScenario(DEFAULTS.wMax, DEFAULTS.k, DEFAULTS.w0);
+            });
+        }
+
+        // Apply pre-set scenario parameters
+        function applyScenario(wMax, k, w0) {
+            wMaxInput.value = wMax;
+            kInput.value = k;
+            w0Input.value = w0;
+
+            wMaxVal.innerText = wMax + ' kg';
+            kVal.innerText = k + ' /mo';
+            w0Val.innerText = w0 + ' kg';
+
+            calculateAndRender();
+        }
+
+        // Main Calculation and Visualization Engine
+        function calculateAndRender() {
+            // Read slider values
+            const W_max = parseFloat(wMaxInput.value);
+            const k = parseFloat(kInput.value);
+            const W_0 = parseFloat(w0Input.value);
+
+            // Compute Constant of integration/growth coefficient standard (C parameter for Logistic function)
+            // Function: W(t) = W_max / (1 + C * e^(-k * t))
+            // At birth (t = 0), W(0) = W_0 = W_max / (1 + C)
+            // So C = (W_max - W_0) / W_0
+            const C = (W_max - W_0) / W_0;
+
+            // Render Dynamic Mathematical Expressions using KaTeX
+            // Formulating the text
+            const textWeight = `W(t) = \\frac{${W_max}}{1 + ${C.toFixed(2)} \\cdot e^{-${k.toFixed(2)} \\cdot t}}`;
+            
+            // Derivative formula using Quotient rule or Chain Rule:
+            // W'(t) = W_max * C * k * e^(-k*t) / (1 + C * e^(-k*t))^2
+            const textDerivative = `W'(t) = \\frac{${(W_max * C * k).toFixed(2)} \\cdot e^{-${k.toFixed(2)} \\cdot t}}{\\left(1 + ${C.toFixed(2)} \\cdot e^{-${k.toFixed(2)} \\cdot t}\\right)^2}`;
+
+            // Render with KaTeX
+            try {
+                katex.render(textWeight, document.getElementById('formulaWeight'), { displayMode: true });
+                katex.render(textDerivative, document.getElementById('formulaDerivative'), { displayMode: true });
+            } catch (err) {
+                console.error("KaTeX error: ", err);
+            }
+
+            // Calculate datasets for Chart (0 to 36 months)
+            const labels = [];
+            const weightDataset = [];
+            const growthRateDataset = []; // in kg/month
+
+            for (let t = 0; t <= 36; t++) {
+                labels.push(t);
+                
+                // Weight W(t)
+                const denom = 1 + C * Math.exp(-k * t);
+                const weight = W_max / denom;
+                weightDataset.push(weight.toFixed(1));
+
+                // Growth rate W'(t)
+                const numerator = W_max * C * k * Math.exp(-k * t);
+                const rate = numerator / (denom * denom);
+                growthRateDataset.push(rate.toFixed(2));
+            }
+
+            // Render/Update the Chart.js
+            renderChart(labels, weightDataset, growthRateDataset);
+
+            // Perform analytical explanation update for selected month
+            updateAnalysis(selectedMonth, W_max, k, C);
+        }
+
+        // Chart.js render engine
+        function renderChart(labels, weightData, rateData) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+
+            if (chartInstance) {
+                chartInstance.data.labels = labels;
+                chartInstance.data.datasets[0].data = weightData;
+                chartInstance.data.datasets[1].data = rateData;
+                chartInstance.update();
+                return;
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Weight W(t) (kg)',
+                            data: weightData,
+                            borderColor: '#059669', // Emerald 600
+                            backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                            fill: true,
+                            tension: 0.3,
+                            yAxisID: 'yWeight',
+                            pointRadius: 4,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#059669',
+                            borderWidth: 3
+                        },
+                        {
+                            label: "Growth Rate W'(t) (kg/month)",
+                            data: rateData,
+                            borderColor: '#0d9488', // Teal 600
+                            borderDash: [5, 5],
+                            tension: 0.3,
+                            yAxisID: 'yRate',
+                            pointRadius: 2,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#0d9488',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (event, elements) => {
+                        if (elements && elements.length > 0) {
+                            const index = elements[0].index;
+                            selectedMonth = index;
+                            updateParameters(); // trigger redraw/analysis
+                        }
+                    },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                footer: (tooltipItems) => {
+                                    return 'Click node to analyze this month';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Age (Months of t)',
+                                font: {
+                                    weight: 'bold',
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        yWeight: {
+                            type: 'linear',
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Live Weight (kg)',
+                                font: {
+                                    weight: 'bold',
+                                    size: 11
+                                }
+                            },
+                            min: 0,
+                            max: 600
+                        },
+                        yRate: {
+                            type: 'linear',
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Growth Velocity (kg / Month)',
+                                font: {
+                                    weight: 'bold',
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            min: 0,
+                            max: 30
+                        }
+                    }
+                }
+            });
+        }
+
+        // Live Interpreter System (Calculus Translation to Layman Husbandry Terminology)
+        function updateAnalysis(t, W_max, k, C) {
+            // Calculate variables for the target month
+            const denom = 1 + C * Math.exp(-k * t);
+            const weight = W_max / denom;
+            const rate = (W_max * C * k * Math.exp(-k * t)) / (denom * denom);
+            const dailyGain = (rate / 30) * 1000; // converted to grams per day
+
+            // Update DOM metrics
+            document.getElementById('selectedMonthBadge').innerText = `Month ${t}`;
+            document.getElementById('calcMonthText').innerText = `${t}`;
+            document.getElementById('calcWeight').innerText = `${weight.toFixed(1)} kg`;
+            document.getElementById('calcGrowthRate').innerText = `${rate.toFixed(2)} kg/mo`;
+            document.getElementById('calcDailyGain').innerText = `${dailyGain.toFixed(0)} g/day`;
+
+            // Calculate Inflection Point of Curve
+            // Inflection point: t_inf = ln(C) / k
+            const t_inf = Math.log(C) / k;
+
+            // Content references
+            const bioPhaseTitle = document.getElementById('bioPhaseTitle');
+            const bioDescription = document.getElementById('bioDescription');
+            const feedingTip = document.getElementById('feedingTip');
+            const econDecisionTitle = document.getElementById('econDecisionTitle');
+            const econDescription = document.getElementById('econDescription');
+            const actionBadge = document.getElementById('actionBadge');
+
+            // Categorize growth phase based on inflection point & derivative trends
+            if (t < 3) {
+                // Pre-weaning Phase
+                bioPhaseTitle.innerHTML = `<span class="text-blue-600">🍼 Milk Dependence & Starter phase</span>`;
+                bioDescription.innerText = `The calf is in the early stages of life. Growth speed is accelerating ($W''(t) > 0$), but overall mass is small. Rumen function is underdeveloped.`;
+                feedingTip.innerText = "Tip: Ensure high quality maternal colostrum and premium calf creep starters.";
+                
+                econDecisionTitle.innerText = "Early Nursery Investment";
+                econDescription.innerText = "Crucial window. High Feed Conversion Ratio (FCR). Keep the environment stress-free to safeguard maternal investment.";
+                actionBadge.className = "mt-4 text-xs font-bold text-blue-900 bg-blue-100 p-2 rounded border border-blue-200 text-center";
+                actionBadge.innerText = "MONITOR HEALTH & WEANING";
+            } 
+            else if (t < t_inf - 2) {
+                // Accelerating Forage Phase
+                bioPhaseTitle.innerHTML = `<span class="text-indigo-600">🌿 Accelerated Growth Phase</span>`;
+                bioDescription.innerText = `Growth velocity is actively rising. Derivative is high at ${rate.toFixed(1)} kg/mo and compounding. Skeletal muscle and bone structure are prioritizing protein assimilation.`;
+                feedingTip.innerText = "Tip: Supplement with high-protein Palm Kernel Cake (PKC) to boost k coefficient.";
+                
+                econDecisionTitle.innerText = "High-efficiency Feed Integration";
+                econDescription.innerText = "Excellent feeding return. High nitrogen retention means nutrition is efficiently converted directly to carcass frame size rather than fat.";
+                actionBadge.className = "mt-4 text-xs font-bold text-indigo-900 bg-indigo-100 p-2 rounded border border-indigo-200 text-center";
+                actionBadge.innerText = "OPTIMIZE NITROGEN FEEDING";
+            }
+            else if (Math.abs(t - t_inf) <= 2) {
+                // Inflection / Peak Phase
+                bioPhaseTitle.innerHTML = `<span class="text-emerald-600">🔥 Peak Growth Velocity (Inflection Point)</span>`;
+                bioDescription.innerText = `Inflection point is at month ~${t_inf.toFixed(1)}. Growth velocity is maximized. Maximum muscle fiber size increase is happening right now with estimated daily gain of ${dailyGain.toFixed(0)}g.`;
+                feedingTip.innerText = "Tip: Maximize energy intake with well-balanced Total Mixed Rations (TMR).";
+                
+                econDecisionTitle.innerText = "Optimal Production Peak";
+                econDescription.innerText = "This represents the peak biological sweet spot. Every ringgit spent on quality concentrates yields the highest possible return in daily weight gains.";
+                actionBadge.className = "mt-4 text-xs font-bold text-emerald-900 bg-emerald-100 p-2 rounded border border-emerald-200 text-center";
+                actionBadge.innerText = "MAXIMUM REVENUE/FEED EFFICIENCY";
+            }
+            else if (t < 24) {
+                // Decelerating Fattening Phase
+                bioPhaseTitle.innerHTML = `<span class="text-amber-600">🥩 Decelerating Fattening Phase</span>`;
+                bioDescription.innerText = `Skeletal growth slows down, and derivative begins to shrink ($W''(t) < 0$). Extra metabolic energy shifts from bone/lean tissue generation to intramuscular fat deposit (marbling).`;
+                feedingTip.innerText = "Tip: Transition feeding to higher energy density and moderate bypass protein.";
+                
+                econDecisionTitle.innerText = "Finishing and Pre-market Preparation";
+                econDescription.innerText = "Monitor Feed Conversion. Past this point, maintaining the animal on intensive concentrates yields diminishing weight gains. Plan harvest timetables.";
+                actionBadge.className = "mt-4 text-xs font-bold text-amber-900 bg-amber-100 p-2 rounded border border-amber-200 text-center";
+                actionBadge.innerText = "PLAN SLAUGHTER / BREEDING SALE";
+            }
+            else {
+                // Maturity plateau
+                bioPhaseTitle.innerHTML = `<span class="text-rose-700">🛑 Biological Maturity Plateau</span>`;
+                bioDescription.innerText = `Derivative is approaching zero (${rate.toFixed(2)} kg/mo). The animal has completed physiological development and is at ~${((weight/W_max)*100).toFixed(0)}% of its genetic limit.`;
+                feedingTip.innerText = "Tip: Maintain feeding levels to maintain body score index. Feed supplements are wasted on growth.";
+                
+                econDecisionTitle.innerText = "Maintenance Cost Overhead";
+                econDescription.innerText = "Unprofitable to feed for growth. High risk of negative economic returns unless maintained strictly for breeding herd genetics or immediate market slaughter.";
+                actionBadge.className = "mt-4 text-xs font-bold text-rose-900 bg-rose-100 p-2 rounded border border-rose-200 text-center";
+                actionBadge.innerText = "SELL FOR SLAUGHTER IMMEDIATELY";
+            }
+        }
+
+        // Wrapper to trigger calculation
+        function updateParameters() {
+            calculateAndRender();
+        }
+    </script>
+</body>
+</html>
